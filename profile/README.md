@@ -11,7 +11,7 @@ K2RT 是旗舰通用计算平台。它连接资源所有权、图编译、原生
 
 | Project | Role and maintenance / 职责和维护状态 |
 | --- | --- |
-| [**K2RT**](https://github.com/OpenXPU-Lab/K2RT) | Flagship runtime, compiler and native math in development. Source publication follows its own schedule. [Architecture and evidence / 架构与研究证据](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) |
+| [**K2RT**](https://github.com/OpenXPU-Lab/K2RT) | Public source for the flagship runtime, compiler and native math stack. Active development. / 旗舰运行时、编译器和原生数学栈已开源，持续研发。 [Architecture and evidence / 架构与研究证据](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) |
 | [**kunlun-kl1-driver**](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) | Standalone patch and compatibility line. Owns Linux module integration and the opt-in same-card SSE-DMA path. / 独立维护的驱动补丁，提供模块接入与可选板内直连。 |
 | [**llama.cpp-k200**](https://github.com/OpenXPU-Lab/llama.cpp-k200) | Alpha GGML backend and device-routing regression line. / 独立构建的 GGML 实验后端和路由回归入口。 |
 | [**vllm-k200**](https://github.com/OpenXPU-Lab/vllm-k200) | Independently deployable KL1 hybrid vLLM adapter and serving baseline. / 独立部署的混合推理适配和服务基线。 |
@@ -19,6 +19,7 @@ K2RT 是旗舰通用计算平台。它连接资源所有权、图编译、原生
 ## Evidence and direction / 证据与方向
 
 - [KL1 hardware and K2RT status / 硬件研究与 K2RT 状态](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) records released paths, device experiments and development targets.
+- [K2RT hardware evidence / K2RT 硬件证据](https://github.com/OpenXPU-Lab/K2RT/blob/f93c2dea8fca543b1e67dafad289ad683509c75b/docs/research/hardware.md) documents measured routes, failed probes and open hardware questions.
 - [Community engineering review / 社区技术对比](https://github.com/OpenXPU-Lab/.github/blob/main/research/kl1-community.md) traces source, driver decisions, native kernels and comparable benchmark boundaries.
 - [Historical evidence and replay / 历史证据与复算](https://github.com/OpenXPU-Lab/.github/blob/main/research/historical-evidence.md) preserves selected results with their conditions and corrections.
 
