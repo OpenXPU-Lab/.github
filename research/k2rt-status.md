@@ -1,6 +1,6 @@
 # K2RT architecture and KL1 evidence
 
-Status dated 2026-12-12. The [K2RT source](https://github.com/OpenXPU-Lab/K2RT) is public and follows its own release cycle. This page summarizes verified research and the boundaries of the three standalone releases.
+The [K2RT source](https://github.com/OpenXPU-Lab/K2RT) is public. This page uses the published evidence from [v0.4.0-rc.2](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.4.0-rc.2) and summarizes the boundaries of the three standalone releases.
 
 ## Architecture
 
@@ -21,7 +21,8 @@ The K2RT stack joins five responsibilities:
 | K2RT fixed graph and multi-domain placement | MiniCPM5-2B Q8_0, complete 42 layers, controlled 28-token prompts and short greedy continuation. Single-domain, layer capacity split and independent multi-domain execution have device evidence. | Research candidates. Build identity, precision, placement and timing remain bound to each case. General model lowering and serving are still in development. |
 | Native raw MAC and explicit L3 | Both PDs passed signed A8W8, A8W4 and A4W4 in admitted SDNN kernels. D4W8 passed a single-device comparison to a mathematically equivalent expanded A8 input. HBM/L3 explicit allocation, guarded copy and device consumption have independent evidence. | Research components. Raw selector support establishes the tested contract, including layout and scales. |
 | HBM path and matrix throughput | One DMAIN findmax test with 512 MiB per PD reached 288.02 GB/s aggregate unique payload. A separate two-domain XDNN INT8 4096³ test reached 196.09 TOPS under a resident launch-and-wait interval. | Research microbenchmarks. Logical MACs count twice per multiply-add. Byte rates are useful payload. These samples do not measure the physical HBM counter or model throughput. |
-| Follow-up residency and logical read | Four clusters per PD, M32/K1024, two PDs, repeated on-chip raw MAC: A8W8 160.76 TOPS and A4W4 175.21 TOPS. A separate dual-PD logical read study measured 288.52 and 282.94 GB/s in its two execution orders. | Research measurements under particular residency and timing. Model performance requires its own end-to-end measurement. [K2RT performance evidence](https://github.com/OpenXPU-Lab/K2RT/blob/f93c2dea8fca543b1e67dafad289ad683509c75b/docs/research/performance.md) |
+| Follow-up residency and logical read | Four clusters per PD, M32/K1024, two PDs, repeated on-chip raw MAC: A8W8 160.76 TOPS and A4W4 175.21 TOPS. A separate dual-PD logical read study measured 288.52 and 282.94 GB/s in its two execution orders. | Research measurements under particular residency and timing. Model performance requires its own end-to-end measurement. [K2RT performance evidence](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/performance.md) |
+| Same-domain copy and SIMD | The 256 KiB XDNN local-copy study used PD0 with two input seeds and six warm observations per route. The synchronous CL copy and SIMD measurements ran on PD1. | Separate single-domain experiments. The XDNN rates count copied payload. The CL copy reports both logical reads plus writes and equivalent copied payload. [K2RT performance evidence](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/performance.md) |
 
 ## December 12 interconnect observations
 
@@ -35,18 +36,20 @@ The released driver and the newer fabric experiment share the same-board SSE con
 
 Independent windows also tested HBM→L3, L3→HBM and L3→L3 across PDs, at 4 KiB, 256 KiB and 512 KiB, including two directions and duplex. These are allocation-tier and data-integrity observations in a separate probe. They do not establish production use, a general transfer threshold, or the same bandwidth as HBM↔HBM. At 512 KiB per direction the direct-selected L3→L3 duplex interval had a 1.97 GB/s median across three observations. Same-domain L3 placement and consumption use their own contracts.
 
-In the separate CL device-load experiment, PD0 passed 16 KiB reads from its own L3 and HBM. The same image with a PD1 L3 source and a PD0 destination produced RBRESP (exception bit 27, SDK status −714). The device was recovered and K2RT records this as a failed route. The compiler has no remote-pointer lowering on this evidence. Native CL loads from peer HBM remain unverified. [Hardware experiment and controls](https://github.com/OpenXPU-Lab/K2RT/blob/f93c2dea8fca543b1e67dafad289ad683509c75b/docs/research/hardware.md)
+In the separate CL device-load experiment, PD0 passed 16 KiB reads from its own L3 and HBM. The same image with a PD1 L3 source and a PD0 destination produced RBRESP (exception bit 27, SDK status −714). The device was recovered and K2RT records this as a failed route. The compiler has no remote-pointer lowering on this evidence. Native CL loads from peer HBM remain unverified. [Hardware experiment and controls](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/hardware.md)
 
 The [portable data](fabric128.csv) contains payload sizes and durations for the 128 MiB HBM rows. Each tested direct copy had a matching driver completion record with two-sided data and guard checks. The small-message study reported roughly 463–602 µs at 4 KiB direct versus about 17 µs staging in its measured conditions. The original experiment summary SHA-256 is `100c4a39b436f91d1ce0dce76425c7af181282b0efe92086e48d7dff8e0b4b1c`. Machine logs and vendor materials stay with the original archive. The measurements establish particular routes on one physical card. Cross-card communication, the on-board fabric's internal routing and sustained throughput remain open questions.
 
-From the public K2RT checkout, run `python3 -IB tools/replay_public.py --self-test` for offline replay. [Measurement JSON](https://github.com/OpenXPU-Lab/K2RT/blob/f93c2dea8fca543b1e67dafad289ad683509c75b/docs/research/public-measurements.json) · [Path sweeps](https://github.com/OpenXPU-Lab/K2RT/blob/f93c2dea8fca543b1e67dafad289ad683509c75b/docs/research/path-sweep.json) · [Replay source](https://github.com/OpenXPU-Lab/K2RT/blob/f93c2dea8fca543b1e67dafad289ad683509c75b/tools/replay_public.py)
+From the public K2RT checkout, run `python3 -IB tools/replay_public.py --self-test` for offline replay. [Measurement JSON](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/public-measurements.json) · [Path sweeps](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/path-sweep.json) · [Replay source](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/tools/replay_public.py)
 
 ## 中文
 
-K2RT 源码已公开。它的职责涵盖运行时、编译器、原生数学、多级存储和框架接入。逻辑卡可把两个 PD 作为一个部署对象，各 PD 仍有独立的地址、容量和执行归属。三个独立仓库继续提供驱动和框架入口，公共计算能力按验证结果逐步迁移。
+K2RT 源码已公开。本页证据引用 [v0.4.0-rc.2](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.4.0-rc.2)。K2RT 的职责涵盖运行时、编译器、原生数学、多级存储和框架接入。逻辑卡可把两个 PD 作为一个部署对象，各 PD 仍有独立的地址、容量和执行归属。三个独立仓库继续提供驱动和框架入口，公共计算能力按验证结果逐步迁移。
 
 驱动 Release 提供默认关闭的同卡直连。独立的 128 MiB/方向研究中，PD0→PD1、PD1→PD0 和双向合计中位分别为 **62.85、80.69 和 107.53 GB/s**，每项三轮。L3 互传已有小尺寸与护栏验证，不能沿用 HBM 带宽。256–512 KiB 的 L3 试验、DMAIN 读带宽以及矩阵 TOPS 属不同工况。
 
-CL 实机读取实验中，PD0 的本域 L3 和 HBM 各通过 16 KiB 读测试。相同镜像改为读取 PD1 的 L3 后，触发 RBRESP（异常位 27，SDK 状态 −714），随后恢复。该路径记录为失败，原生远程 HBM load 仍未知。SSE 跨域拷贝由单独的传输合同约束。[硬件证据](https://github.com/OpenXPU-Lab/K2RT/blob/f93c2dea8fca543b1e67dafad289ad683509c75b/docs/research/hardware.md) · [性能证据](https://github.com/OpenXPU-Lab/K2RT/blob/f93c2dea8fca543b1e67dafad289ad683509c75b/docs/research/performance.md)
+256 KiB XDNN 本域复制仅在 PD0 运行，使用两种输入种子，每条路径有六次热态观测。同步 CL copy 和 SIMD 的单域性能数据来自 PD1。[性能证据](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/performance.md)
+
+CL 实机读取实验中，PD0 的本域 L3 和 HBM 各通过 16 KiB 读测试。相同镜像改为读取 PD1 的 L3 后，触发 RBRESP（异常位 27，SDK 状态 −714），随后恢复。该路径记录为失败，原生远程 HBM load 仍未知。SSE 跨域拷贝由单独的传输合同约束。[硬件证据](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/hardware.md) · [性能证据](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/performance.md)
 
 当前通用平台工作包括收窄并验证不同精度档、设备端权重复用和派发、分层内存放置、源/目标分配租约和完成协议、长期代码退役以及标准框架演进。双卡直接访存、通用异步事件、完整任意图和产品级服务暂不列入已验证能力。
