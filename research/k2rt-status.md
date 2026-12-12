@@ -1,6 +1,6 @@
 # K2RT architecture and KL1 evidence
 
-Status dated 2026-12-12. K2RT has its own source and release cycle. This page summarizes independently measured research and the boundaries of the three standalone releases.
+Status dated 2026-12-12. [K2RT](https://github.com/OpenXPU-Lab/K2RT) has its own source and release cycle. This page summarizes verified research and the boundaries of the three standalone releases.
 
 ## Architecture
 
@@ -21,6 +21,7 @@ The K2RT stack joins five responsibilities:
 | K2RT fixed graph and multi-domain placement | MiniCPM5-2B Q8_0, complete 42 layers, controlled 28-token prompts and short greedy continuation. Single-domain, layer capacity split and independent multi-domain execution have device evidence. | Research candidates. Build identity, precision, placement and timing remain bound to each case. General model lowering and serving are still in development. |
 | Native raw MAC and explicit L3 | Both PDs passed signed A8W8, A8W4 and A4W4 in admitted SDNN kernels. D4W8 passed a single-device comparison to a mathematically equivalent expanded A8 input. HBM/L3 explicit allocation, guarded copy and device consumption have independent evidence. | Research components. Raw selector support establishes the tested contract, including layout and scales. |
 | HBM path and matrix throughput | One DMAIN findmax test with 512 MiB per PD reached 288.02 GB/s aggregate unique payload. A separate two-domain XDNN INT8 4096³ test reached 196.09 TOPS under a resident launch-and-wait interval. | Research microbenchmarks. Logical MACs count twice per multiply-add. Byte rates are useful payload. These samples do not measure the physical HBM counter or model throughput. |
+| Follow-up residency and logical read | Four clusters per PD, M32/K1024, two PDs, repeated on-chip raw MAC: A8W8 160.76 TOPS and A4W4 175.21 TOPS. A separate dual-PD logical read study measured 288.52 and 282.94 GB/s in its two execution orders. | Research measurements under particular residency and timing. Operand traffic and throughput cannot be transferred directly to a model graph. See the [K2RT performance documentation](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/performance.md) when the K2RT source is published. |
 
 ## December 12 interconnect observations
 
@@ -34,7 +35,7 @@ The released driver and the newer fabric experiment share the same-board SSE con
 
 Independent windows also tested HBM→L3, L3→HBM and L3→L3 across PDs, at 4 KiB, 256 KiB and 512 KiB, including two directions and duplex. These are allocation-tier and data-integrity observations in a separate probe. They do not establish production use, a general transfer threshold, or the same bandwidth as HBM↔HBM. At 512 KiB per direction the direct-selected L3→L3 duplex interval had a 1.97 GB/s median across three observations. Same-domain L3 placement and consumption use their own contracts.
 
-The [portable data](fabric128.csv) contains payload sizes and durations for the 128 MiB HBM rows. The original experiment summary SHA-256 is `100c4a39b436f91d1ce0dce76425c7af181282b0efe92086e48d7dff8e0b4b1c`. Machine logs and vendor materials stay with the original archive. The measurements establish particular routes on one physical card. Cross-card communication, the on-board fabric's internal routing and sustained throughput remain open questions.
+The [portable data](fabric128.csv) contains payload sizes and durations for the 128 MiB HBM rows. Each tested direct copy had a matching driver completion record with two-sided data and guard checks. The small-message study reported roughly 463–602 µs at 4 KiB direct versus about 17 µs staging in its measured conditions. The original experiment summary SHA-256 is `100c4a39b436f91d1ce0dce76425c7af181282b0efe92086e48d7dff8e0b4b1c`. Machine logs and vendor materials stay with the original archive. The measurements establish particular routes on one physical card. Cross-card communication, the on-board fabric's internal routing and sustained throughput remain open questions.
 
 ## 中文
 

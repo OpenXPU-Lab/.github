@@ -11,7 +11,7 @@ K2RT 是旗舰通用计算平台。它连接资源所有权、图编译、原生
 
 | Project | Role and maintenance / 职责和维护状态 |
 | --- | --- |
-| **K2RT** | Flagship runtime, compiler and native math in development. Its source and versions follow the K2RT release track. [Architecture and evidence / 架构与研究证据](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) |
+| [**K2RT**](https://github.com/OpenXPU-Lab/K2RT) | Flagship runtime, compiler and native math in development. Source publication follows its own schedule. [Architecture and evidence / 架构与研究证据](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) |
 | [**kunlun-kl1-driver**](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) | Standalone patch and compatibility line. Owns Linux module integration and the opt-in same-card SSE-DMA path. / 独立维护的驱动补丁，提供模块接入与可选板内直连。 |
 | [**llama.cpp-k200**](https://github.com/OpenXPU-Lab/llama.cpp-k200) | Alpha GGML backend and device-routing regression line. / 独立构建的 GGML 实验后端和路由回归入口。 |
 | [**vllm-k200**](https://github.com/OpenXPU-Lab/vllm-k200) | Independently deployable KL1 hybrid vLLM adapter and serving baseline. / 独立部署的混合推理适配和服务基线。 |
