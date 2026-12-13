@@ -2,32 +2,43 @@
 
 [简体中文](README.zh-CN.md)
 
-We build open software for accelerators, starting with Kunlun KL1 and the K200 card. Our flagship project, **[K2RT](https://github.com/OpenXPU-Lab/K2RT)**, gives applications a common way to plan computation, place tensors and coordinate two physical domains on one card.
+OpenXPU-Lab develops open runtimes, compilers and device software for accelerators. We started with Kunlun KL1 and the K200 card. Our long-term goal is to make the work of bringing up a new accelerator reusable across applications, from describing a tensor to checking the result of a device command.
 
-## Choose a starting point
+## Why start with a single card?
 
-| Goal | Project | Starting point |
-|---|---|---|
-| Build a program or integrate an operator | [K2RT](https://github.com/OpenXPU-Lab/K2RT) | [Host setup](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/install.md) · [v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) |
-| Build Linux support or study same-card transfers | [kunlun-kl1-driver](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) | [Build and reproduce](https://github.com/OpenXPU-Lab/kunlun-kl1-driver/blob/main/REPRODUCE.md) · [v0.1.1](https://github.com/OpenXPU-Lab/kunlun-kl1-driver/releases/tag/v0.1.1) |
-| Compare hardware and framework results | [Research index](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) | [Community work](https://github.com/OpenXPU-Lab/.github/blob/main/research/kl1-community.md) · [GGML and vLLM history](https://github.com/OpenXPU-Lab/.github/blob/main/research/historical-evidence.md) |
+A K200 has two physical domains, each with its own memory and execution resources. A matrix product may fit in one domain, benefit from a split, or spend more time moving its inputs than it saves in compute. A second application might get better throughput by running two independent requests, one per domain.
 
-## How the projects fit together
+These choices often end up buried in model code. We make them explicit in the compiler and runtime so developers can change a kernel, compare schedules and see which costs moved. The same questions apply when the workload changes from a language model to an image pipeline.
+
+## The software stack
+
+[K2RT](https://github.com/OpenXPU-Lab/K2RT) is our flagship project, a general-purpose compute platform. Its compiler and scheduler map graphs to implementations supplied by providers. The Rust runtime owns the buffers, queues and completion state behind a versioned C interface.
 
 ```mermaid
 flowchart TD
-  A[Applications and framework adapters] --> B[K2RT compiler and planner]
-  B --> C[Runtime and compute providers]
-  C --> D[KL1 Linux driver]
-  D --> E[K200 · PD0 and PD1]
+  A[Applications and framework adapters] --> B[K2RT compiler and scheduler]
+  B --> C[K2RT runtime and providers]
+  C -->|Native KL1 programs| X[Vendor XRE runtime]
+  C -->|Vendor operators| M[XDNN]
+  M --> X
+  X --> D[Compatible vendor Linux driver]
+  P[kunlun-kl1-driver] -. Optional SSE-DMA extension .-> D
+  D --> K[K200 · PD0 and PD1]
 ```
 
-K2RT selects kernels and schedules memory movement. The independently maintained driver handles device access and transfer completion. Our KL1 work connects native matrix kernels, explicit HBM and L3 placement, and on-card SSE-DMA.
+The KL1 device path uses a compatible vendor Linux driver and XRE. Providers that call vendor operators also use XDNN. We maintain [kunlun-kl1-driver](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) separately for developers exploring on-card SSE-DMA and transfer completion. The patch is optional for K2RT.
 
-## Reproduce a result
+## Research questions
 
-On one K200, simultaneous transfers of 128 MiB each way reached **107.53 GB/s** combined, the median of three trials. Run `python3 research/verify-fabric.py` from a checkout of this repository to recompute the [published samples](https://github.com/OpenXPU-Lab/.github/blob/main/research/fabric128.csv). For an application example, see [two SD1.5 requests on one card](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/sd15-full13.md).
+- **Which implementation fits the request?** Compare [native matrix kernels and existing operator libraries](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/math-reuse13.md) under the same layout and precision requirements.
+- **Which data should stay on the card?** Study [weight sharing](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/shared17.md), activation reuse and placement in HBM and software-managed L3.
+- **When does communication pay off?** Follow a transfer from a pair of buffers to a [complete graph](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/flow16.md), including synchronization and result checks.
+- **How does placement change an application?** Compare two ways of scheduling [independent image generation requests](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/sd15-full13.md).
 
-## Contribute
+The [platform overview](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) connects current work to the [community review](https://github.com/OpenXPU-Lab/.github/blob/main/research/kl1-community.md) and [historical GGML and vLLM experiments](https://github.com/OpenXPU-Lab/.github/blob/main/research/historical-evidence.md).
 
-Start with a [K2RT example](https://github.com/OpenXPU-Lab/K2RT/tree/main/examples), a small reproducer or a correction to a measurement. Include the revision, shape and expected result in your [K2RT contribution](https://github.com/OpenXPU-Lab/K2RT/blob/main/CONTRIBUTING.md).
+## Work with us
+
+Start on a CPU with the [K2RT host build](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/install.md) or try the [driver reproduction protocol](https://github.com/OpenXPU-Lab/kunlun-kl1-driver/blob/main/REPRODUCE.md) on a dedicated system. For a small first contribution, add an operator shape to a test, document a framework integration or reproduce a measurement with a different input. Include the revision, input and expected output in your [contribution](https://github.com/OpenXPU-Lab/.github/blob/main/CONTRIBUTING.md).
+
+[K2RT v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) · [kunlun-kl1-driver v0.1.1](https://github.com/OpenXPU-Lab/kunlun-kl1-driver/releases/tag/v0.1.1)
