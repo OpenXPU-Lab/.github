@@ -1,30 +1,33 @@
-# OpenXPU-Lab
+# OpenXPU-Lab · Open Accelerator Infrastructure
 
-**Open accelerator infrastructure, starting with Kunlun KL1.**
-**开放加速器基础设施，从昆仑 KL1 开始。**
+[简体中文](README.zh-CN.md)
 
-K2RT is the flagship general-purpose compute platform. It brings a resource-owning runtime, a compiler and native math kernels together behind explicit memory, numerical and execution contracts. The first hardware target is the KL1 K200, with two separately addressed physical domains on one card.
+We build open software for accelerators, starting with Kunlun KL1 and the K200 card. Our flagship project, **[K2RT](https://github.com/OpenXPU-Lab/K2RT)**, gives applications a common way to plan computation, place tensors and coordinate two physical domains on one card.
 
-K2RT 是旗舰通用计算平台。它连接资源所有权、图编译、原生数学、多级存储和框架接入。首个验证目标是同卡双物理域、各自独立寻址的 K200 KL1。
+## Choose a starting point
 
-## Projects / 项目
+| Goal | Project | Starting point |
+|---|---|---|
+| Build a program or integrate an operator | [K2RT](https://github.com/OpenXPU-Lab/K2RT) | [Host setup](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/install.md) · [v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) |
+| Build Linux support or study same-card transfers | [kunlun-kl1-driver](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) | [Build and reproduce](https://github.com/OpenXPU-Lab/kunlun-kl1-driver/blob/main/REPRODUCE.md) · [v0.1.1](https://github.com/OpenXPU-Lab/kunlun-kl1-driver/releases/tag/v0.1.1) |
+| Compare hardware and framework results | [Research index](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) | [Community work](https://github.com/OpenXPU-Lab/.github/blob/main/research/kl1-community.md) · [GGML and vLLM history](https://github.com/OpenXPU-Lab/.github/blob/main/research/historical-evidence.md) |
 
-| Project | Role and maintenance / 职责和维护状态 |
-| --- | --- |
-| [**K2RT**](https://github.com/OpenXPU-Lab/K2RT) | Public source for the flagship runtime, compiler and native math stack. Active development. / 旗舰运行时、编译器和原生数学栈已开源，持续研发。 [v0.4.0-rc.2](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.4.0-rc.2) · [Architecture and evidence / 架构与研究证据](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) |
-| [**kunlun-kl1-driver**](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) | Standalone patch and compatibility line. Owns Linux module integration and the opt-in same-card SSE-DMA path. / 独立维护的驱动补丁，提供模块接入与可选板内直连。 |
-| [**llama.cpp-k200**](https://github.com/OpenXPU-Lab/llama.cpp-k200) | Alpha GGML backend and device-routing regression line. / 独立构建的 GGML 实验后端和路由回归入口。 |
-| [**vllm-k200**](https://github.com/OpenXPU-Lab/vllm-k200) | Independently deployable KL1 hybrid vLLM adapter and serving baseline. / 独立部署的混合推理适配和服务基线。 |
+## How the projects fit together
 
-## Evidence and direction / 证据与方向
+```mermaid
+flowchart TD
+  A[Applications and framework adapters] --> B[K2RT compiler and planner]
+  B --> C[Runtime and compute providers]
+  C --> D[KL1 Linux driver]
+  D --> E[K200 · PD0 and PD1]
+```
 
-- [KL1 hardware and K2RT status / 硬件研究与 K2RT 状态](https://github.com/OpenXPU-Lab/.github/blob/main/research/k2rt-status.md) records released paths, device experiments and development targets.
-- [K2RT hardware evidence / K2RT 硬件证据](https://github.com/OpenXPU-Lab/K2RT/blob/v0.4.0-rc.2/docs/research/hardware.md) documents measured routes, failed probes and open hardware questions.
-- [Community engineering review / 社区技术对比](https://github.com/OpenXPU-Lab/.github/blob/main/research/kl1-community.md) traces source, driver decisions, native kernels and comparable benchmark boundaries.
-- [Historical evidence and replay / 历史证据与复算](https://github.com/OpenXPU-Lab/.github/blob/main/research/historical-evidence.md) preserves selected results with their conditions and corrections.
+K2RT selects kernels and schedules memory movement. The independently maintained driver handles device access and transfer completion. Our KL1 work connects native matrix kernels, explicit HBM and L3 placement, and on-card SSE-DMA.
 
-The migration path is incremental. The driver retains a separate Linux interface. The framework repositories remain independently installable and provide reference workloads. K2RT can take over operator, memory and transport implementations after compatibility and same-contract measurement.
+## Reproduce a result
 
-迁移按已验证的算子和接口逐项推进。驱动保持独立 Linux 边界，两个框架仓库继续提供可安装的参考实现。K2RT 在数值、实际路由和维护可行性通过后承接公共部分。
+On one K200, simultaneous transfers of 128 MiB each way reached **107.53 GB/s** combined, the median of three trials. Run `python3 research/verify-fabric.py` from a checkout of this repository to recompute the [published samples](https://github.com/OpenXPU-Lab/.github/blob/main/research/fabric128.csv). For an application example, see [two SD1.5 requests on one card](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/sd15-full13.md).
 
-OpenXPU-Lab is an independent engineering project. Hardware and software names identify compatibility and attribution. / OpenXPU-Lab 是独立工程项目，厂商和框架名称用来说明兼容性与来源。
+## Contribute
+
+Start with a [K2RT example](https://github.com/OpenXPU-Lab/K2RT/tree/main/examples), a small reproducer or a correction to a measurement. Include the revision, shape and expected result in your [K2RT contribution](https://github.com/OpenXPU-Lab/K2RT/blob/main/CONTRIBUTING.md).

@@ -1,6 +1,17 @@
-# K2RT architecture and KL1 evidence
+# K2RT · Platform and research
 
-The [K2RT source](https://github.com/OpenXPU-Lab/K2RT) is public. This page uses the published evidence from [v0.4.0-rc.2](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.4.0-rc.2) and summarizes the boundaries of the three standalone releases.
+[Source](https://github.com/OpenXPU-Lab/K2RT) · [Host setup](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/install.md) · [Community implementations](kl1-community.md) · [Historical evidence](historical-evidence.md)
+
+## Current development
+
+| Track | What to explore |
+|---|---|
+| [v0.8.0-rc.1](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.8.0-rc.1) | Source candidate with a Rust runtime, C ABI, native math, trained networks and SD1.5. |
+| [Main · graph execution](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/graph21.md) | Compare compact projections and split encoding with a fixed Q8_0 workload. |
+| [Main · provider selection](https://github.com/OpenXPU-Lab/K2RT/blob/main/docs/research/w8-portfolio22.md) | Compare recorded XDNN W8A16 service paths. The live runs used fixed implementations. |
+| [Linux integration](https://github.com/OpenXPU-Lab/kunlun-kl1-driver/releases/tag/v0.1.1) | Staged and direct peer transfers. [Strict completion](https://github.com/OpenXPU-Lab/kunlun-kl1-driver/blob/main/FLOW16.md) is an opt-in experiment on main. |
+
+当前源码候选为 v0.8.0-rc.1。主线研究包括整图投影与编码、按实测代价选择 Provider 和驱动侧严格完成记录。下方按原始条件保留早期硬件与应用结果。
 
 ## Architecture
 
@@ -17,7 +28,7 @@ The K2RT stack joins five responsibilities:
 | Evidence | Scope | Interpretation |
 | --- | --- | --- |
 | Standalone [driver](https://github.com/OpenXPU-Lab/kunlun-kl1-driver) | Opt-in S10 SSE-DMA for eligible same-board HBM copies. Default host staging. | Released path. Validated topology is one card containing two PDs. Independent kernel and XRE integration remains external. |
-| Standalone [GGML](https://github.com/OpenXPU-Lab/llama.cpp-k200) and [vLLM](https://github.com/OpenXPU-Lab/vllm-k200) | GGML alpha routes selected device operations. vLLM 0.25.1 serves the documented hybrid W8A16 configuration. | Released integrations with different graph, dtype and denominator. |
+| [Standalone GGML and vLLM](historical-evidence.md) | GGML alpha routes selected device operations. vLLM 0.25.1 serves the documented hybrid W8A16 configuration. | Released integrations with different graph, dtype and denominator. |
 | K2RT fixed graph and multi-domain placement | MiniCPM5-2B Q8_0, complete 42 layers, controlled 28-token prompts and short greedy continuation. Single-domain, layer capacity split and independent multi-domain execution have device evidence. | Research candidates. Build identity, precision, placement and timing remain bound to each case. General model lowering and serving are still in development. |
 | Native raw MAC and explicit L3 | Both PDs passed signed A8W8, A8W4 and A4W4 in admitted SDNN kernels. D4W8 passed a single-device comparison to a mathematically equivalent expanded A8 input. HBM/L3 explicit allocation, guarded copy and device consumption have independent evidence. | Research components. Raw selector support establishes the tested contract, including layout and scales. |
 | HBM path and matrix throughput | One DMAIN findmax test with 512 MiB per PD reached 288.02 GB/s aggregate unique payload. A separate two-domain XDNN INT8 4096³ test reached 196.09 TOPS under a resident launch-and-wait interval. | Research microbenchmarks. Logical MACs count twice per multiply-add. Byte rates are useful payload. These samples do not measure the physical HBM counter or model throughput. |
@@ -44,7 +55,7 @@ From the public K2RT checkout, run `python3 -IB tools/replay_public.py --self-te
 
 ## 中文
 
-K2RT 源码已公开。本页证据引用 [v0.4.0-rc.2](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.4.0-rc.2)。K2RT 的职责涵盖运行时、编译器、原生数学、多级存储和框架接入。逻辑卡可把两个 PD 作为一个部署对象，各 PD 仍有独立的地址、容量和执行归属。三个独立仓库继续提供驱动和框架入口，公共计算能力按验证结果逐步迁移。
+以下历史测量引用 [v0.4.0-rc.2](https://github.com/OpenXPU-Lab/K2RT/releases/tag/v0.4.0-rc.2)。K2RT 的职责涵盖运行时、编译器、原生数学、多级存储和框架接入。逻辑卡可把两个 PD 作为一个部署对象，各 PD 仍有独立的地址、容量和执行归属。三个独立仓库继续提供驱动和框架入口，公共计算能力按验证结果逐步迁移。
 
 驱动 Release 提供默认关闭的同卡直连。独立的 128 MiB/方向研究中，PD0→PD1、PD1→PD0 和双向合计中位分别为 **62.85、80.69 和 107.53 GB/s**，每项三轮。L3 互传已有小尺寸与护栏验证，不能沿用 HBM 带宽。256–512 KiB 的 L3 试验、DMAIN 读带宽以及矩阵 TOPS 属不同工况。
 
